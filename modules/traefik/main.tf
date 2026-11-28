@@ -12,11 +12,12 @@ resource "docker_volume" "acme" {
 }
 
 resource "docker_container" "this" {
-  name    = var.name
-  image   = docker_image.this.image_id
-  restart = "unless-stopped"
-  memory  = 1024
-  cpus    = "2.0"
+  name        = var.name
+  image       = docker_image.this.image_id
+  restart     = "unless-stopped"
+  memory      = 1024
+  memory_swap = 2048 # Docker's implicit default made explicit to prevent provider drift.
+  cpus        = "2.0"
 
   host {
     host = "host.docker.internal"

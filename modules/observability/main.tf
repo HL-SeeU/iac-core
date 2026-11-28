@@ -63,14 +63,15 @@ resource "docker_volume" "alloy" {
 }
 
 resource "docker_container" "alloy" {
-  count   = local.observability_enabled ? 1 : 0
-  name    = local.alloy_name
-  image   = docker_image.alloy[0].image_id
-  restart = "unless-stopped"
-  user    = "0:0"
-  memory  = 512
-  cpus    = "0.5"
-  env     = []
+  count       = local.observability_enabled ? 1 : 0
+  name        = local.alloy_name
+  image       = docker_image.alloy[0].image_id
+  restart     = "unless-stopped"
+  user        = "0:0"
+  memory      = 512
+  memory_swap = 1024 # Docker's implicit default made explicit to prevent provider drift.
+  cpus        = "0.5"
+  env         = []
 
   command = [
     "run",

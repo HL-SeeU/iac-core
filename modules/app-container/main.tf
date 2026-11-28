@@ -8,12 +8,13 @@ resource "terraform_data" "secret_revision" {
 }
 
 resource "docker_container" "this" {
-  name    = var.name
-  image   = docker_image.this.image_id
-  restart = "unless-stopped"
-  memory  = var.memory_mb
-  cpus    = tostring(var.cpus)
-  user    = var.user
+  name        = var.name
+  image       = docker_image.this.image_id
+  restart     = "unless-stopped"
+  memory      = var.memory_mb
+  memory_swap = var.memory_mb * 2 # Docker's implicit default made explicit to prevent provider drift.
+  cpus        = tostring(var.cpus)
+  user        = var.user
 
   env        = [for key, value in var.environment : "${key}=${value}"]
   entrypoint = ["/bin/sh", "-ec"]

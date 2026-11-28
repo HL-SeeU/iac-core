@@ -210,6 +210,10 @@ run "database_storage" {
     error_message = "PostgreSQL must not publish a host port and must wait for readiness."
   }
   assert {
+    condition     = docker_container.this.memory == 1024 && docker_container.this.memory_swap == 2048
+    error_message = "PostgreSQL memory limits must be explicit; swap stays at Docker's 2x default to avoid drift."
+  }
+  assert {
     condition     = alltrue([for mount in docker_container.this.mounts : mount.read_only && mount.type == "bind"])
     error_message = "The PostgreSQL password mount must be read-only."
   }
