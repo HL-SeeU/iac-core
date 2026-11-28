@@ -77,7 +77,9 @@ variable "acme_email" {
 }
 
 variable "acme_ca_server" {
-  type = string
+  type        = string
+  default     = "https://acme-v02.api.letsencrypt.org/directory"
+  description = "ACME certificate authority. Defaults to Let's Encrypt production."
 }
 
 variable "main_domain" {

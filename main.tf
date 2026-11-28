@@ -1,3 +1,7 @@
+locals {
+  database_name = "${var.name_prefix}-postgres"
+}
+
 module "traefik" {
   source = "./modules/traefik"
 
@@ -5,7 +9,6 @@ module "traefik" {
   network                  = docker_network.proxy.name
   trusted_proxy_cidrs      = local.cloudflare_proxy_cidrs
   acme_email               = var.acme_email
-  acme_ca_server           = var.acme_ca_server
   main_domain              = var.cloudflare_main_domain
   observability_enabled    = module.observability.enabled
   tracing_endpoint         = module.observability.tracing_endpoint
@@ -19,13 +22,20 @@ module "database" {
   source = "./modules/database"
 
   name               = local.database_name
-  image              = var.postgres_image
   network            = docker_network.database.name
   password_file_path = "${var.host_root}/secrets/postgres-password"
-  memory_mb          = var.database_memory_mb
-  cpus               = var.database_cpus
 
   depends_on = [terraform_data.postgres_secret]
+}
+
+module "dockhand" {
+  source = "./modules/dockhand"
+
+  name        = "${var.name_prefix}-dockhand"
+  main_domain = var.cloudflare_main_domain
+  network     = docker_network.proxy.name
+
+  depends_on = [terraform_data.host]
 }
 
 module "apps" {

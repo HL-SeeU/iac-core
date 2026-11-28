@@ -1,11 +1,10 @@
 mock_provider "docker" {}
 
 variables {
-  name           = "test-traefik"
-  network        = "proxy"
-  main_domain    = "example.com"
-  acme_email     = "ops@example.com"
-  acme_ca_server = "https://acme-staging-v02.api.letsencrypt.org/directory"
+  name        = "test-traefik"
+  network     = "proxy"
+  main_domain = "example.com"
+  acme_email  = "ops@example.com"
 }
 
 run "direct_client_rate_limit" {

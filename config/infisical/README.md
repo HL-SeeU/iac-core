@@ -52,13 +52,9 @@ Optional infrastructure configuration:
 | `TF_VAR_credentials_revision` | `1`; bump after rotating delivered credentials |
 | `TF_VAR_ssh_host_key` | Optional explicitly pinned key matching known_hosts |
 | `TF_VAR_ssh_host_key_check` | `true`; set `false` only temporarily for SSH diagnostics (disables server identity verification) |
-| `TF_VAR_acme_ca_server` | Let's Encrypt staging directory URL |
 | `TF_VAR_cloudflare_dns_enabled` | Set `true` to manage the proxied main-domain A record and its `www` CNAME |
 | `TF_VAR_cloudflare_main_domain` | Required main domain for the Dockhand hostname and Traefik A record, e.g. `example.com` |
 | `TF_VAR_cloudflare_zone_id` | 32-character Cloudflare zone ID for the main domain |
-| `TF_VAR_postgres_image` | `postgres:17-bookworm` |
-| `TF_VAR_database_memory_mb` | `1024` |
-| `TF_VAR_database_cpus` | `1` |
 
 When Cloudflare DNS is enabled, add `CLOUDFLARE_API_TOKEN` to this Infisical
 path. Scope it to the selected zone with **Zone:DNS:Edit** and **Zone:Zone:Read**

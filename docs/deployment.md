@@ -63,9 +63,10 @@ No `-target` or separate bootstrap apply is used.
    DNS does not add a Traefik router or an HTTP redirect: configure routing and
    certificates for both hostnames if both should serve an app.
    If either record already exists, import it before enabling Terraform
-   management. Test with ACME staging, then set
-   `TF_VAR_acme_ca_server=https://acme-v02.api.letsencrypt.org/directory` in
-   Infisical and apply. Verify served certificates after switching; staging
+   management. The Traefik module defaults ACME to the Let's Encrypt production
+   directory; to test issuance first, override `acme_ca_server` in the
+   `module "traefik"` call with the staging directory, then remove the
+   override. Verify served certificates after switching; staging
    certificates are untrusted. Do not blindly delete the ACME volume.
 
 Single apply refers to infrastructure in one root, not automatic DB/user

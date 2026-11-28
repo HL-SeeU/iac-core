@@ -244,9 +244,10 @@ layer such as Cloudflare Access for production.
 
 Traefik requests and renews certificates using its existing Let's Encrypt
 HTTP-01 resolver. Allow inbound port 80 for validation and port 443 for HTTPS.
-Staging certificates are not trusted: set
-`TF_VAR_acme_ca_server=https://acme-v02.api.letsencrypt.org/directory`
-for a publicly trusted certificate, and use Cloudflare **Full (strict)** once
+The Traefik module defaults `acme_ca_server` to the Let's Encrypt production
+directory. To test issuance first, override `acme_ca_server` in the
+`module "traefik"` call with the staging directory, then remove the override.
+Use Cloudflare **Full (strict)** once
 the origin certificate is issued. Do not use Flexible mode or disable TLS
 verification to work around certificate errors. Import existing DNS records
 before applying if `dochand.<main-domain>` already exists.
@@ -367,6 +368,9 @@ Both applies still use the same root/workspace. See [deployment](docs/deployment
 - [host.tf](host.tf), [secrets.tf](secrets.tf): SSH host/secret provisioning.
 - [main.tf](main.tf), [networks.tf](networks.tf), [providers.tf](providers.tf):
   Docker resources and module wiring.
+- [variables\*.tf](variables.tf): deployment inputs grouped by domain (core,
+  ssh, apps, secrets, observability, cloudflare). Module tuning knobs live
+  inside [modules/](modules/), not at the root.
 - [modules/](modules/): Traefik, Dockhand, PostgreSQL, observability and reusable app container.
 - [scripts/](scripts/): idempotent host setup and Infisical-loaded runner.
 - [operations/](operations/): DB/user provisioning, backup and restore.

@@ -1,3 +1,6 @@
+# Providers configuration for Docker, Infisical, and Cloudflare, used in the infrastructure modules
+# Get from environment variables or configuration files as needed for the providers
+
 provider "docker" {
   host                        = "ssh://${var.ssh_user}@${var.ssh_host}:${var.ssh_port}"
   disable_docker_daemon_check = true

@@ -12,7 +12,6 @@ variables {
   name                   = "test-traefik"
   network                = "proxy"
   main_domain            = "example.com"
-  acme_ca_server         = "https://acme-staging-v02.api.letsencrypt.org/directory"
 }
 
 run "webmin_https_route" {
