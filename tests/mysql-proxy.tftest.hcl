@@ -2,16 +2,20 @@ mock_provider "docker" {}
 mock_provider "cloudflare" {}
 
 variables {
-  cloudflare_dns_enabled = false
-  cloudflare_main_domain = "example.com"
-  ssh_host               = "203.0.113.10"
-  ssh_user               = "deploy"
-  ssh_host_key           = "ssh-ed25519 dGVzdA=="
-  acme_email             = "ops@example.com"
-  postgres_password      = "test-password"
-  name                   = "test-traefik"
-  network                = "proxy"
-  main_domain            = "example.com"
+  cloudflare_dns_enabled      = false
+  cloudflare_main_domain      = "example.com"
+  ssh_host                    = "203.0.113.10"
+  ssh_user                    = "deploy"
+  ssh_host_key                = "ssh-ed25519 dGVzdA=="
+  acme_email                  = "ops@example.com"
+  postgres_password           = "test-password"
+  ninerouter_initial_password = "test-ninerouter-password"
+  ninerouter_jwt_secret       = "test-ninerouter-jwt"
+  ninerouter_api_key_secret   = "test-ninerouter-apikey"
+  ninerouter_machine_id_salt  = "test-ninerouter-salt"
+  name                        = "test-traefik"
+  network                     = "proxy"
+  main_domain                 = "example.com"
 }
 
 run "public_mysql_endpoint" {

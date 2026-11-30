@@ -87,6 +87,10 @@ else
   [[ $TF_VAR_ssh_host_key_check == false && -z $TF_VAR_ssh_host_key ]]
 fi
 [[ $TF_VAR_postgres_password == SECRET_POSTGRES ]]
+[[ $TF_VAR_ninerouter_initial_password == SECRET_NINEROUTER_PASSWORD ]]
+[[ $TF_VAR_ninerouter_jwt_secret == SECRET_NINEROUTER_JWT ]]
+[[ $TF_VAR_ninerouter_api_key_secret == SECRET_NINEROUTER_APIKEY ]]
+[[ $TF_VAR_ninerouter_machine_id_salt == SECRET_NINEROUTER_SALT ]]
 [[ -z ${VM_SSH_PRIVATE_KEY:-} && -z ${SSH_KNOWN_HOSTS:-} ]]
 case "$1" in
   init)
@@ -109,6 +113,10 @@ defaults() {
   export TF_TOKEN_app_terraform_io=SECRET_CLOUD_TOKEN
   export TF_VAR_ssh_host=example.test TF_VAR_ssh_user=deploy TF_VAR_ssh_port=22
   export TF_VAR_acme_email=ops@example.test TF_VAR_postgres_password=SECRET_POSTGRES
+  export TF_VAR_ninerouter_initial_password=SECRET_NINEROUTER_PASSWORD
+  export TF_VAR_ninerouter_jwt_secret=SECRET_NINEROUTER_JWT
+  export TF_VAR_ninerouter_api_key_secret=SECRET_NINEROUTER_APIKEY
+  export TF_VAR_ninerouter_machine_id_salt=SECRET_NINEROUTER_SALT
   export VM_SSH_PRIVATE_KEY=SECRET_PRIVATE_KEY
   export SSH_KNOWN_HOSTS='example.test ssh-ed25519 TRUSTED_KEY'
   export TEST_TRUSTED_HOSTS=$SSH_KNOWN_HOSTS
@@ -158,6 +166,9 @@ echo "ok: sourcing has no side effects"
 
 defaults; unset TF_VAR_postgres_password
 expect_failure "missing configuration"
+[[ ! -s $work/order ]]
+defaults; unset TF_VAR_ninerouter_jwt_secret
+expect_failure "missing 9router secret"
 [[ ! -s $work/order ]]
 defaults; export TF_VAR_ssh_host_key_check=invalid
 expect_failure "invalid host checking flag"

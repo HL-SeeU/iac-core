@@ -14,6 +14,7 @@
 | Host password/token file delivery | Infisical-loaded ephemeral Terraform inputs |
 | State and locking | One Terraform Cloud workspace, Local execution mode |
 | Docker administration UI | Dockhand with an always-enabled Traefik HTTPS route and loopback maintenance port |
+| AI coding gateway | 9router (`ninerouter` module) with Traefik HTTPS route, protected data volume and file-delivered secrets |
 | Traefik dashboard and API | Public HTTPS route without authentication; no published port 8080 |
 
 SSH connects the runner to the **Docker host**, not to each container. Child
@@ -31,10 +32,14 @@ when private administrative access is required. The insecure API listener
 remains disabled.
 
 Traefik and Dockhand always join the proxy network. Traefik always routes the
-Dockhand `dochand` hostname over HTTPS. Authentication must be configured
+Dockhand `docker` hostname over HTTPS. Authentication must be configured
 before allowing public access; DNS management does not gate the router.
 It retains its loopback-only maintenance port and never joins the database
 network. No external authentication or IP allowlist is automatically installed.
+9router joins only the proxy network and publishes no host ports. Its dashboard
+and OpenAI-compatible API share `ai.<main-domain>` over HTTPS; the module forces
+`REQUIRE_API_KEY=true` and `AUTH_COOKIE_SECURE=true`. The first-login password
+and signing secrets arrive as read-only files, not container environment values.
 Apps join proxy and, optionally, the internal database network.
 PostgreSQL joins only the internal network. Apps can reach
 Infisical and external APIs through proxy; disabling `database_access` removes

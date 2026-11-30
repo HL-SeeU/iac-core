@@ -71,6 +71,18 @@ resource "cloudflare_dns_record" "dockhand" {
   comment = "Terraform-managed Dockhand HTTPS hostname"
 }
 
+resource "cloudflare_dns_record" "ninerouter" {
+  count = var.cloudflare_dns_enabled ? 1 : 0
+
+  zone_id = var.cloudflare_zone_id
+  name    = module.ninerouter.hostname
+  type    = "CNAME"
+  content = cloudflare_dns_record.traefik_main_domain[0].name
+  ttl     = 1
+  proxied = true
+  comment = "Terraform-managed 9router AI gateway"
+}
+
 resource "cloudflare_dns_record" "traefik_dashboard" {
   count = var.cloudflare_dns_enabled ? 1 : 0
 
@@ -83,11 +95,13 @@ resource "cloudflare_dns_record" "traefik_dashboard" {
   comment = "Terraform-managed Traefik dashboard"
 }
 
+# For file provider dynamic services
 resource "cloudflare_dns_record" "dynamic_service" {
   for_each = var.cloudflare_dns_enabled ? setsubtract(local.traefik_dynamic_hostnames, toset([
     lower(var.cloudflare_main_domain),
     lower("www.${var.cloudflare_main_domain}"),
     lower(module.dockhand.hostname),
+    lower(module.ninerouter.hostname),
     lower(module.traefik.dashboard_hostname),
   ])) : toset([])
 

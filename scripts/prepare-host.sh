@@ -10,4 +10,5 @@ host_root=${1:?Usage: prepare-host.sh HOST_ROOT}
 install -d -m 0755 "$host_root"
 install -d -m 0700 "$host_root/secrets"
 install -d -m 0700 "$host_root/secrets/apps"
+install -d -m 0700 "$host_root/secrets/ninerouter"
 echo "Host directories are ready; Terraform delivers PostgreSQL and application credential files."

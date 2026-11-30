@@ -35,6 +35,10 @@ Required in environment `prod`, path `/infrastructure`:
 | `SSH_KNOWN_HOSTS` | Full host key entry verified through a trusted channel |
 | `TF_VAR_acme_email` | Let's Encrypt registration email |
 | `TF_VAR_postgres_password` | Non-empty PostgreSQL administrator initialization password |
+| `TF_VAR_ninerouter_initial_password` | 9router first-login dashboard password; change it in the dashboard after deployment |
+| `TF_VAR_ninerouter_jwt_secret` | Long random secret signing 9router dashboard sessions |
+| `TF_VAR_ninerouter_api_key_secret` | Long random secret encrypting 9router endpoint API keys |
+| `TF_VAR_ninerouter_machine_id_salt` | Long random salt for the 9router machine id |
 
 `SSH_KNOWN_HOSTS` must match the configured host/port; for a non-default port use
 `[host]:port`. Hashed known_hosts entries are supported by OpenSSH. The runner
@@ -59,15 +63,17 @@ Optional infrastructure configuration:
 When Cloudflare DNS is enabled, add `CLOUDFLARE_API_TOKEN` to this Infisical
 path. Scope it to the selected zone with **Zone:DNS:Edit** and **Zone:Zone:Read**
 permissions. The single A record points `cloudflare_main_domain` to the public
-IPv4 in `TF_VAR_ssh_host` and is proxied by Cloudflare. A proxied CNAME maps
-`www.<main-domain>` to the main domain. Another proxied CNAME maps
-`dochand.<main-domain>` to the main domain. Dockhand's Traefik HTTPS route is
+IPv4 in `TF_VAR_ssh_host` and is proxied by Cloudflare. A proxied A record maps
+`www.<main-domain>` to the same VM IPv4. Another proxied CNAME maps
+`docker.<main-domain>` to the main domain. Dockhand's Traefik HTTPS route is
 always enabled, independently of DNS management. Provide the main domain even
 if managing DNS manually. Exact backtick `Host` matchers in
 `config/traefik/dynamic/*.yml` and `*.yaml` automatically create proxied CNAMEs
-to the main domain, including Webmin. These hostnames must be subdomains of
-`TF_VAR_cloudflare_main_domain`. The main domain, `www`, Dockhand and dashboard
-are excluded because their records are already managed separately.
+to the main domain, including Webmin. A further proxied CNAME maps
+`ai.<main-domain>` to the main domain for the 9router AI gateway.
+These hostnames must be subdomains of
+`TF_VAR_cloudflare_main_domain`. The main domain, `www`, Dockhand, 9router and
+dashboard are excluded because their records are already managed separately.
 Docker-label app domains are not discovered; manage those separately.
 Leave DNS disabled until
 the domain, zone ID and token are configured.
@@ -84,6 +90,18 @@ is disabled. No dashboard secret or credentials revision is needed.
 When upgrading from Basic Auth, remove `TF_VAR_traefik_dashboard_users` from
 Infisical. After applying, the old `<host_root>/secrets/traefik-dashboard-users`
 file is unused and can be removed manually from the VM.
+
+## 9router AI gateway
+
+The `ninerouter` module runs `decolua/9router` (pinned version tag) at
+`https://ai.<main-domain>` with its SQLite state in a protected named volume.
+The four `TF_VAR_ninerouter_*` secrets are delivered as node-owned `0400` files
+under `<host_root>/secrets/ninerouter/` and read by the container command
+wrapper; they never enter Docker environment variables or Terraform state.
+The module enforces `REQUIRE_API_KEY=true` and `AUTH_COOKIE_SECURE=true`.
+`INITIAL_PASSWORD` only seeds the first dashboard login: sign in and change it.
+Create endpoint API keys in the dashboard for your coding tools. Rotate the
+secrets by updating Infisical and bumping `TF_VAR_credentials_revision`.
 
 ## Optional Grafana Cloud
 

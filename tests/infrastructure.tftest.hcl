@@ -2,13 +2,17 @@ mock_provider "docker" {}
 mock_provider "cloudflare" {}
 
 variables {
-  cloudflare_dns_enabled = false
-  cloudflare_main_domain = "local.io.vn"
-  ssh_host               = "vm.example.com"
-  ssh_user               = "deploy"
-  acme_email             = "ops@example.com"
-  ssh_host_key           = "ssh-ed25519 dGVzdA=="
-  postgres_password      = "ephemeral-test-password"
+  cloudflare_dns_enabled      = false
+  cloudflare_main_domain      = "local.io.vn"
+  ssh_host                    = "vm.example.com"
+  ssh_user                    = "deploy"
+  acme_email                  = "ops@example.com"
+  ssh_host_key                = "ssh-ed25519 dGVzdA=="
+  postgres_password           = "ephemeral-test-password"
+  ninerouter_initial_password = "test-ninerouter-password"
+  ninerouter_jwt_secret       = "test-ninerouter-jwt"
+  ninerouter_api_key_secret   = "test-ninerouter-apikey"
+  ninerouter_machine_id_salt  = "test-ninerouter-salt"
   app_infisical_tokens = {
     service-a = "ephemeral-service-a-token"
     service-b = "ephemeral-service-b-token"
@@ -81,12 +85,12 @@ run "cloudflare_main_domain_a_record" {
       length(cloudflare_dns_record.traefik_www) == 1 &&
       cloudflare_dns_record.traefik_www[0].zone_id == var.cloudflare_zone_id &&
       cloudflare_dns_record.traefik_www[0].name == "www.seeu.pro.vn" &&
-      cloudflare_dns_record.traefik_www[0].type == "CNAME" &&
-      cloudflare_dns_record.traefik_www[0].content == "seeu.pro.vn" &&
+      cloudflare_dns_record.traefik_www[0].type == "A" &&
+      cloudflare_dns_record.traefik_www[0].content == "203.0.113.10" &&
       cloudflare_dns_record.traefik_www[0].ttl == 1 &&
       cloudflare_dns_record.traefik_www[0].proxied
     )
-    error_message = "www must be a proxied CNAME pointing to the main domain in the same zone."
+    error_message = "www must be a proxied A record pointing to the VM IPv4 in the same zone."
   }
 }
 
@@ -101,7 +105,7 @@ run "dockhand_public_dns" {
   assert {
     condition = (
       length(cloudflare_dns_record.dockhand) == 1 &&
-      cloudflare_dns_record.dockhand[0].name == "dochand.seeu.pro.vn" &&
+      cloudflare_dns_record.dockhand[0].name == "docker.seeu.pro.vn" &&
       cloudflare_dns_record.dockhand[0].type == "CNAME" &&
       cloudflare_dns_record.dockhand[0].content == "seeu.pro.vn" &&
       cloudflare_dns_record.dockhand[0].proxied &&
@@ -362,7 +366,7 @@ run "dockhand_https_router" {
       for key, value in {
         "traefik.enable"                                               = "true"
         "traefik.docker.network"                                       = "proxy"
-        "traefik.http.routers.test-dockhand.rule"                      = "Host(`dochand.local.io.vn`)"
+        "traefik.http.routers.test-dockhand.rule"                      = "Host(`docker.local.io.vn`)"
         "traefik.http.routers.test-dockhand.entrypoints"               = "websecure"
         "traefik.http.routers.test-dockhand.tls"                       = "true"
         "traefik.http.routers.test-dockhand.tls.certresolver"          = "letsencrypt"
@@ -377,7 +381,7 @@ run "dockhand_https_router" {
       length(docker_container.this.networks_advanced) == 1 &&
       anytrue([for network in docker_container.this.networks_advanced : network.name == "proxy"]) &&
       alltrue([for port in docker_container.this.ports : port.ip == "127.0.0.1"]) &&
-      output.hostname == "dochand.local.io.vn"
+      output.hostname == "docker.local.io.vn"
     )
     error_message = "Dockhand must share the Traefik network without publishing an external application port."
   }

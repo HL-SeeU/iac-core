@@ -2,18 +2,22 @@ mock_provider "docker" {}
 mock_provider "cloudflare" {}
 
 variables {
-  cloudflare_dns_enabled = false
-  cloudflare_main_domain = "example.com"
-  ssh_host               = "vm.example.com"
-  ssh_user               = "deploy"
-  ssh_host_key           = "ssh-ed25519 dGVzdA=="
-  acme_email             = "ops@example.com"
-  postgres_password      = "test-password"
-  name_prefix            = "iac-core"
-  network                = "proxy"
-  traefik_name           = "iac-core-traefik"
-  host_root              = "/opt/iac-core"
-  host_revision          = "test-host-revision"
+  cloudflare_dns_enabled      = false
+  cloudflare_main_domain      = "example.com"
+  ssh_host                    = "vm.example.com"
+  ssh_user                    = "deploy"
+  ssh_host_key                = "ssh-ed25519 dGVzdA=="
+  acme_email                  = "ops@example.com"
+  postgres_password           = "test-password"
+  ninerouter_initial_password = "test-ninerouter-password"
+  ninerouter_jwt_secret       = "test-ninerouter-jwt"
+  ninerouter_api_key_secret   = "test-ninerouter-apikey"
+  ninerouter_machine_id_salt  = "test-ninerouter-salt"
+  name_prefix                 = "iac-core"
+  network                     = "proxy"
+  traefik_name                = "iac-core-traefik"
+  host_root                   = "/opt/iac-core"
+  host_revision               = "test-host-revision"
   ssh = {
     host     = "vm.example.com"
     user     = "deploy"

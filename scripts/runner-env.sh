@@ -38,7 +38,9 @@ prepare_runner() {
   fi
   for name in TF_CLOUD_ORGANIZATION TF_WORKSPACE TF_TOKEN_app_terraform_io \
     TF_VAR_ssh_host TF_VAR_ssh_user TF_VAR_ssh_port TF_VAR_acme_email \
-    TF_VAR_postgres_password VM_SSH_PRIVATE_KEY; do
+    TF_VAR_postgres_password VM_SSH_PRIVATE_KEY \
+    TF_VAR_ninerouter_initial_password TF_VAR_ninerouter_jwt_secret \
+    TF_VAR_ninerouter_api_key_secret TF_VAR_ninerouter_machine_id_salt; do
     value=${!name:-}
     [[ -n ${value//[[:space:]]/} ]] || {
       runner_error "Required configuration $name is missing."; return 1;

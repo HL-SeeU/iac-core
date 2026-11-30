@@ -38,6 +38,18 @@ module "dockhand" {
   depends_on = [terraform_data.host]
 }
 
+module "ninerouter" {
+  source = "./modules/ninerouter"
+
+  name             = "${var.name_prefix}-9router"
+  main_domain      = var.cloudflare_main_domain
+  network          = docker_network.proxy.name
+  secret_directory = "${var.host_root}/secrets/ninerouter"
+  secret_revision  = var.credentials_revision
+
+  depends_on = [terraform_data.host, terraform_data.ninerouter_secrets]
+}
+
 module "apps" {
   for_each = var.apps
   source   = "./modules/app-container"
